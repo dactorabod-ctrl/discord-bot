@@ -1,0 +1,84 @@
+// =====================================================
+//        🔐  PERMISSIONS SYSTEM (ONE TIME SETUP)
+// =====================================================
+
+// 👑 رتبة الأونر (أعلى صلاحية)
+const OWNER_ROLE = "1276293819138314263";
+
+// ⭐ رتبة رئاسة السيرفر
+const LEADERSHIP_ROLE = "PUT_LEADERSHIP_ROLE_ID_HERE";
+
+// 🛠️ رتب الستاف (الدعم)
+const STAFF_ROLES = [
+  "1276293818945376472",
+  "PUT_STAFF_ROLE_ID_2",
+  "PUT_STAFF_ROLE_ID_3"
+];
+
+
+// =====================================================
+//                دوال التحقق من الرتب
+// =====================================================
+
+function isOwner(member) {
+  if (!member) return false;
+  return member.roles.cache.has(OWNER_ROLE);
+}
+
+function isLeadership(member) {
+  if (!member) return false;
+  if (isOwner(member)) return true; // الأونر يتجاوز الجميع
+  return member.roles.cache.has(LEADERSHIP_ROLE);
+}
+
+function isStaff(member) {
+  if (!member) return false;
+  if (isLeadership(member)) return true; // الرئاسة + الأونر يتجاوزون الستاف
+  return member.roles.cache.some(role => STAFF_ROLES.includes(role.id));
+}
+
+
+// =====================================================
+//        دوال جاهزة تمنع الأوامر حسب الصلاحية
+// =====================================================
+
+async function ownerOnly(interaction) {
+  if (!isOwner(interaction.member)) {
+    await interaction.reply({
+      content: "👑 هذا الأمر خاص بالأونر فقط",
+      ephemeral: true
+    });
+    return false;
+  }
+  return true;
+}
+
+async function leadershipOnly(interaction) {
+  if (!isLeadership(interaction.member)) {
+    await interaction.reply({
+      content: "⭐ هذا الأمر خاص برئاسة السيرفر فقط",
+      ephemeral: true
+    });
+    return false;
+  }
+  return true;
+}
+
+async function staffOnly(interaction) {
+  if (!isStaff(interaction.member)) {
+    await interaction.reply({
+      content: "🛠️ هذا الأمر خاص بفريق الإدارة فقط",
+      ephemeral: true
+    });
+    return false;
+  }
+  return true;
+}
+
+// =====================================================
+//          🎉 طريقة الاستخدام في الأوامر
+// =====================================================
+// staffOnly(interaction)      ← أوامر التكت / حذف تكت
+// leadershipOnly(interaction) ← إضافة نقاط
+// ownerOnly(interaction)      ← أوامر حساسة جداً
+// =====================================================
